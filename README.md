@@ -3,6 +3,7 @@ FluxForge is a production-ready, full-stack AI-powered DevOps automation platfor
 
 > *Forge your pipelines with AI.*
 > new ip address is 16.192.57.14
+> http://16.192.57.14:3001
 
 ## Features
 - **Secure Authentication & RBAC:** JWT authentication (HttpOnly cookies), GitHub OAuth, Argon2 secure hashing, and granular Role-Based Access Controls.
