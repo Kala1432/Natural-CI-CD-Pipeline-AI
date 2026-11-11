@@ -2,6 +2,7 @@
 FluxForge is a production-ready, full-stack AI-powered DevOps automation platform. Built with Python, Flask, React.js, PostgreSQL, Redis, AWS, OpenAI, Docker, and GitHub Actions, it automates the repository intelligence, deployment configurations, and ML-assisted monitoring.
 
 > *Forge your pipelines with AI.*
+> new ip address is 16.192.57.14
 
 ## Features
 - **Secure Authentication & RBAC:** JWT authentication (HttpOnly cookies), GitHub OAuth, Argon2 secure hashing, and granular Role-Based Access Controls.
