@@ -73,11 +73,11 @@ pipeline {
                             docker rm web || true
 
                             docker run -d \
-                                -p 8080:5000 \
-                                -p 5001:5000 \
+                                -p 3001:5000 \
                                 --name web \
                                 --restart unless-stopped \
                                 --network pipeline-network \
+                                -e PORT=5000 \
                                 -e MONGODB_URI=mongodb://mongo:27017/pipeline_sh \
                                 ${IMAGE_NAME}
                         '
