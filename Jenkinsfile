@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -21,12 +22,7 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
-            steps {
-                sh 'docker buildx build --platform linux/amd64 --push -t $IMAGE_NAME .'
-            }
-        }
-
+        // FIRST: Login to Docker Hub
         stage('Login to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
@@ -35,33 +31,56 @@ pipeline {
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
                     sh '''
-                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                        echo "$DOCKER_PASS" | docker login \
+                            -u "$DOCKER_USER" --password-stdin
                     '''
                 }
             }
         }
 
-        stage('Push Docker Image') {
+        // SECOND: Build and push
+        stage('Build and Push Docker Image') {
             steps {
-                sh 'docker push $IMAGE_NAME'
+                sh '''
+                    docker buildx build \
+                        --platform linux/amd64 \
+                        --push \
+                        -t "$IMAGE_NAME" .
+                '''
             }
         }
 
+        // THIRD: Deploy to EC2
         stage('Deploy to EC2') {
             steps {
                 sshagent(credentials: ['ubuntu-1']) {
                     sh """
-                    ssh -o StrictHostKeyChecking=no ubuntu@${EC2_HOST} '
-                    docker network create pipeline-network || true
-                    docker volume create pipeline-mongodb-data || true
-                    docker rm -f mongo || true
-                    docker run -d --name mongo --restart unless-stopped --network pipeline-network -v pipeline-mongodb-data:/data/db mongo:6
-                    sleep 5
-                    docker pull ${IMAGE_NAME}
-                    docker stop web || true
-                    docker rm web || true
-                    docker run -d -p 8080:5000 -p 5001:5000 --name web --restart unless-stopped --network pipeline-network -e MONGODB_URI=mongodb://mongo:27017/pipeline_sh ${IMAGE_NAME}
-                    '
+                        ssh -o StrictHostKeyChecking=no \
+                            ubuntu@${EC2_HOST} '
+                            docker network create pipeline-network || true
+                            docker volume create pipeline-mongodb-data || true
+                            docker rm -f mongo || true
+                            docker run -d --name mongo \
+                                --restart unless-stopped \
+                                --network pipeline-network \
+                                -v pipeline-mongodb-data:/data/db mongo:6
+
+                            sleep 5
+
+                            docker pull ${IMAGE_NAME}
+
+                            docker stop web || true
+                            docker rm web || true
+
+                            docker run -d \
+                                -p 8080:5000 \
+                                -p 5001:5000 \
+                                --name web \
+                                --restart unless-stopped \
+                                --network pipeline-network \
+                                -e MONGODB_URI=mongodb://mongo:27017/pipeline_sh \
+                                ${IMAGE_NAME}
+                        '
                     """
                 }
             }
@@ -72,9 +91,11 @@ pipeline {
         always {
             sh 'docker logout || true'
         }
+
         success {
             echo "Deployment Successful"
         }
+
         failure {
             echo "Deployment Failed"
         }
