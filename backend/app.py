@@ -66,8 +66,8 @@ def create_app(test_config: dict = None):
         "http://localhost:5001",
         "http://127.0.0.1:5000",
         "http://127.0.0.1:5001",
-        "http://13.51.172.247:8080",
-        "http://13.51.172.247:5001",
+        "http://13.203.210.224:3001,
+        "http://13.203.210.224:5001"
     ])
     JWTManager(app)
 
